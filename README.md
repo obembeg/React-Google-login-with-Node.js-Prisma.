@@ -50,43 +50,41 @@ Before you begin, make sure you have:
 - A Google Cloud account
 - Basic knowledge of React and Express
 
-
 # Authentication Flow
 
- ```text
-                 User
-                  │
-                  ▼
-            Clicks Google Login
-                  │
-                  ▼
-            Google Authentication
-                  │
-                  ▼
-            React Receives ID Token
-                  │
-                  ▼
-            Send Token to Express(backend)
-                  │
-                  ▼
-            Backend verifies Google token
-                  │
-                  ▼
-            Find or Create User in database
-                  │
-                  ▼
-              Generate JWT
-                  │
-                  ▼
-              Return JWT
-                  │
-                  ▼
-              Store JWT
-                  │
-                  ▼
-            User Authenticated
+```text
+                User
+                 │
+                 ▼
+           Clicks Google Login
+                 │
+                 ▼
+           Google Authentication
+                 │
+                 ▼
+           React Receives ID Token
+                 │
+                 ▼
+           Send Token to Express(backend)
+                 │
+                 ▼
+           Backend verifies Google token
+                 │
+                 ▼
+           Find or Create User in database
+                 │
+                 ▼
+             Generate JWT
+                 │
+                 ▼
+             Return JWT
+                 │
+                 ▼
+             Store JWT
+                 │
+                 ▼
+           User Authenticated
 ```
-
 
                                   Google
                                     ▲
@@ -98,7 +96,7 @@ Before you begin, make sure you have:
                                     ▼
                                    JWT
 
-*# Step 1: Create a Google Cloud Project*
+_# Step 1: Create a Google Cloud Project_
 
 1. Visit the Google Cloud Console
    https://console.cloud.google.com
@@ -128,14 +126,14 @@ For development use http://localhost:5173 or any other. You can later add more o
 
 Copy the generated **Client ID**.
 
-*# Step 2: React Setup*
+_# Step 2: React Setup_
 
 Install the Google package.
 
 bash
 npm install @react-oauth/google
 
-Create an environment variable in .env using: VITE_GOOGLE_CLIENT_ID=_Client ID_
+Create an environment variable in .env using: VITE*GOOGLE_CLIENT_ID=\_Client ID*
 
 In your main.jsx, _import { GoogleOAuthProvider } from "@react-oauth/google"_ and wrap your application with `GoogleOAuthProvider` as seen below
 
@@ -156,7 +154,7 @@ When authentication succeeds, Google returns an **ID Token**.
 
 ---
 
-*# Step 3: Send the Token to the Backend*
+_# Step 3: Send the Token to the Backend_
 
 Send the credential received from Google.
 
@@ -172,7 +170,7 @@ await fetch("/api/auth/google", {
 });
 ```
 
-*# Step 4: Backend Setup*
+_# Step 4: Backend Setup_
 
 Install Google's authentication library.
 
@@ -184,7 +182,7 @@ Create the OAuth client.
 
 Add your clientID to your .env
 
-GOOGLE_CLIENT_ID="_Client ID_"
+GOOGLE*CLIENT_ID="\_Client ID*"
 
 Now head over to your login route
 
@@ -209,7 +207,7 @@ This lets Google confirm the user's identity.
 
 ---
 
-*# Step 5: Prisma Setup*
+_# Step 5: Prisma Setup_
 
 Example User model.
 
@@ -224,7 +222,7 @@ model User {
 
 _password has to be made optional since Users who sign in with Google do not require a local password_
 
-*Also, remember to run `npx prisma migrate` and `npx prisma generate` incase you made changes to your schema user model.*
+_Also, remember to run `npx prisma migrate` and `npx prisma generate` incase you made changes to your schema user model._
 
 Check whether the user already exists.
 
@@ -332,14 +330,17 @@ router.post("/google", async (req, res, next) => {
         data: {
           email,
           provider: "google",
-        },
+        profile: {
+            create: {},
+            },
+          },
       });
 
-      await prisma.profile.create({
-        data: {
-          userId: user.id,
-        },
-      });
+    //   await prisma.profile.create({
+    //     data: {
+    //       userId: user.id,
+    //     },
+    //   });
 
     }
 
@@ -435,7 +436,6 @@ Restart the development server after changing your `.env` file.
 - Never commit your `.env` file.
 - Always generate your own JWT after successful verification.
 
-
 # Conclusion
 
 Congratulations! 🎉
@@ -450,5 +450,3 @@ We have successfully learned how to:
 - Protect backend routes
 
 This architecture is secure, scalable, and widely used in modern full-stack applications.
-
-
